@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23C1452C'/%3E%3Cpath d='M6 22 L13 14 L18 18 L26 9' stroke='%23FFFDF7' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#F4F1E9;
+    --card:#FFFDF7;
+    --ink:#191714;
+    --muted:#6E675B;
+    --line:#E3DCCD;
+    --grid:#EDE7DA;
+    --a:#C1452C;
+    --b:#2E6B78;
+    --neg:#1E7B5A;
+    --pos:#B03A26;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(1100px 520px at 50% -8%, #FBF9F3 0%, rgba(251,249,243,0) 62%);
+    color:var(--ink);
+    font-family:"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1120px;margin:0 auto;padding:46px 26px 64px}
+
+  /* ---------- header ---------- */
+  .topline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .topline .asof{letter-spacing:.08em;text-transform:none}
+  h1{font-size:39px;line-height:1.2;margin:16px 0 12px;font-weight:700;letter-spacing:-.025em}
+  h1 em{font-style:normal;color:var(--a);font-weight:300;font-size:.62em;vertical-align:.12em;margin:0 .16em}
+  .dek{font-size:14.5px;line-height:1.85;color:#4C463C;max-width:706px;margin:0 0 24px}
+  .dek b{font-weight:600;color:var(--ink);background:linear-gradient(transparent 62%, rgba(193,69,44,.16) 62%)}
+
+  .quote{margin:0 0 26px;padding:2px 0 2px 16px;border-left:2px solid rgba(193,69,44,.55);max-width:660px}
+  .quote p{margin:0;font-size:14px;line-height:1.9;color:#54503f;letter-spacing:.01em}
+  .quote figcaption{margin-top:6px;font-size:11.5px;color:#9A9284;letter-spacing:.04em}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:26px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px 14px;
+    box-shadow:0 1px 1px rgba(80,60,20,.03), 0 14px 30px -26px rgba(80,60,20,.5)}
+  .stat .k{font-size:11.5px;color:var(--muted);letter-spacing:.05em}
+  .stat .v{font-size:23px;font-weight:650;margin:7px 0 5px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .stat .s{font-size:12px;color:var(--muted);line-height:1.5}
+  .neg{color:var(--neg)} .pos{color:var(--pos)}
+
+  /* ---------- card ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px 18px 14px;margin-bottom:16px;
+    box-shadow:0 1px 1px rgba(80,60,20,.03), 0 20px 44px -34px rgba(80,60,20,.55)}
+  .card h2{font-size:14px;margin:0 0 3px;font-weight:650;letter-spacing:.01em}
+  .card h2 span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px;letter-spacing:.02em}
+
+  /* toolbar */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:#F1ECDF;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;
+    padding:6px 11px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#FBF8F0}
+  .tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .field{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .field select{font:inherit;font-size:12px;color:var(--ink);background:#FFFDF7;border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;outline:none;cursor:pointer}
+  .sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+  .sw input{appearance:none;width:30px;height:17px;border-radius:20px;background:#E0D9C9;position:relative;
+    cursor:pointer;transition:background .18s;margin:0;flex:none}
+  .sw input::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;
+    background:#fff;transition:transform .18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw input:checked{background:var(--b)}
+  .sw input:checked::after{transform:translateX(13px)}
+
+  /* chart */
+  .chart-shell{position:relative;margin-top:8px;touch-action:none}
+  svg{display:block;width:100%;overflow:visible}
+  #main{cursor:crosshair}
+  .axis text{font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .tt{position:absolute;pointer-events:none;background:#1D1B18;color:#F7F3E8;border-radius:10px;
+    padding:10px 12px;font-size:11.5px;line-height:1.65;opacity:0;transition:opacity .12s;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.5);z-index:9;min-width:192px;white-space:nowrap}
+  .tt .d{font-size:11px;color:#B9B2A2;letter-spacing:.04em;margin-bottom:6px}
+  .tt .r{display:flex;align-items:center;gap:7px}
+  .tt .r .sq{width:7px;height:7px;border-radius:2px;flex:none}
+  .tt .r .nm{color:#D9D2C2}
+  .tt .r b{font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
+  .tt .r i{font-style:normal;color:#B9B2A2;width:46px;text-align:right;font-variant-numeric:tabular-nums}
+  .tt .sep{height:1px;background:#38332C;margin:7px 0}
+  .tt .rt{display:flex;justify-content:space-between;gap:10px;color:#E8E1D0;font-variant-numeric:tabular-nums}
+
+  .legend{display:flex;gap:20px;align-items:center;font-size:12px;color:var(--muted);
+    padding:10px 2px 2px;flex-wrap:wrap}
+  .legend .item{display:inline-flex;align-items:center;gap:7px}
+  .legend .dot{width:9px;height:9px;border-radius:3px;flex:none}
+  .legend b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .legend .hint{margin-left:auto;color:#9A9284;font-size:11.5px}
+
+  .strip{margin:10px 0 2px;padding:9px 12px;background:#FBF6EA;border:1px solid #EDE2CB;border-radius:10px;
+    font-size:12px;color:#5B5347;line-height:1.6}
+  .strip b{color:var(--a);font-weight:650}
+  .strip .mut{color:var(--muted)}
+  .strip button{font:inherit;font-size:11.5px;color:var(--b);background:rgba(46,107,120,.08);
+    border:0;border-radius:20px;padding:2px 9px;margin-left:8px;cursor:pointer}
+  .strip button:hover{background:rgba(46,107,120,.16)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  th{text-align:left;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;
+    padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 8px;border-bottom:1px solid #F1EBDE;font-variant-numeric:tabular-nums;color:#2A2724}
+  tr:last-child td{border-bottom:0}
+  tr.hi td{background:#FCF6E8}
+  .tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;letter-spacing:.03em}
+  .tag.live{background:rgba(193,69,44,.12);color:var(--a)}
+  .tag.done{background:rgba(46,107,120,.11);color:var(--b)}
+  .tag.touch{background:rgba(110,103,91,.1);color:var(--muted)}
+  .tblwrap{margin:2px -4px 0;padding:0 4px}
+  .tblwrap::-webkit-scrollbar{width:8px}
+  .tblwrap::-webkit-scrollbar-thumb{background:#E0D8C6;border-radius:8px}
+
+  /* note */
+  .note .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px}
+  .note h3{font-size:11px;margin:0 0 6px;letter-spacing:.1em;color:var(--a);font-weight:650;text-transform:uppercase}
+  .note p{font-size:12.5px;line-height:1.8;color:#4C463C;margin:0}
+  .note p+p{margin-top:7px}
+  .note .caveat{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
+    font-size:12px;line-height:1.8;color:var(--muted)}
+  .note .caveat b{color:#4C463C;font-weight:600}
+
+  footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:11.5px;color:#8A8375;line-height:1.7;padding:6px 2px}
+
+  @media (max-width:860px){
+    h1{font-size:28px}
+    .stats{grid-template-columns:1fr}
+    .note .grid{grid-template-columns:1fr;gap:16px}
+    .page{padding:30px 16px 44px}
+    .card{padding:14px 12px 12px;border-radius:14px}
+    .legend .hint{display:none}
+  }
+  @media (max-width:640px){
+    .tblwrap{overflow-x:auto}
+    table{min-width:540px}
+    th,td{white-space:nowrap}
+    .tag{white-space:nowrap}
+    .strip button{margin-left:4px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="topline">
+      <span>底部观察 · Bottom Watch</span>
+      <span class="asof">数据截至 <b id="asof">{{ASOF}}</b></span>
+    </div>
+    <h1>{{H1_A}} <em>×</em> {{H1_B}}</h1>
+    <p class="dek">{{DEK}}</p>
+    {{QUOTE}}
+
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="card">
+    <div class="toolbar">
+      <div class="seg" id="ranges">
+        <button data-span="21">近1月</button>
+        <button data-span="63">近3月</button>
+        <button data-span="126">近6月</button>
+        <button data-span="252" aria-pressed="true">近1年</button>
+        <button data-span="756">近3年</button>
+        <button data-span="0">全部</button>
+      </div>
+      <div class="tools">
+        <label class="field">基期
+          <select id="base"></select>
+        </label>
+        <label class="sw"><input type="checkbox" id="logchk"><span>对数</span></label>
+        <label class="sw"><input type="checkbox" id="zonechk" checked><span>标出跌破区间</span></label>
+      </div>
+    </div>
+
+    <div class="chart-shell" id="shell">
+      <svg id="main" role="img" aria-label="{{A_NAME}} 与 {{B_NAME}} 归一化走势"></svg>
+      <svg id="ratio" role="img" aria-label="两线比价走势"></svg>
+      <div class="tt" id="tt"></div>
+    </div>
+
+    <div class="legend">
+      <span class="item"><i class="dot" style="background:#C1452C"></i>{{A_NAME}} <b id="lgA">—</b></span>
+      <span class="item"><i class="dot" style="background:#2E6B78"></i>{{B_NAME}} <b id="lgB">—</b></span>
+      <span class="item"><i class="dot" style="background:rgba(193,69,44,.28)"></i>跌破区间</span>
+      <span class="item">比价 <b id="lgR">—</b></span>
+      <span class="hint">滚轮缩放 · 拖动平移 · 双击复位</span>
+    </div>
+
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section class="card">
+    <h2>历次“两线重合 / 跌破”记录 <span id="tblsub"></span></h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:27%">区间</th>
+            <th>交易日</th>
+            <th>最低比价</th>
+            <th>跌破后120个交易日</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card note">
+    <h2>怎么读这张图</h2>
+    <div class="grid">
+      <div>
+        <h3>口径</h3>
+        <p>{{NOTE_KOUJING}}</p>
+        <p>下方副图是比价（300 归一值 ÷ 债基归一值）：落在 1.00 以下，就是 300 跑输债基。</p>
+      </div>
+      <div>
+        <h3>逻辑</h3>
+        <p>{{NOTE_LUOJI}}</p>
+        <p>它更像“底部区间”的确认器，而不是精确抄底点：跌破后可能继续阴跌，也可能像 2024-09 那样一触即走。</p>
+      </div>
+      <div>
+        <h3>本次读数</h3>
+        <p id="reading">—</p>
+      </div>
+    </div>
+    <div class="caveat">{{CAVEAT}}</div>
+  </section>
+
+  <footer>
+    <span>{{FOOTER}}</span>
+    <span>仅供研究复盘，不构成投资建议</span>
+  </footer>
+</div>
+
+<script>const DATA = {{DATA}};</script>
+<script>
+(function(){
+  "use strict";
+  const META = {{META}};
+  const D = DATA.dates, HS = DATA.hs, BJ = DATA.bj, N = D.length;
+  const $ = s => document.querySelector(s);
+  const main = $("#main"), rat = $("#ratio"), shell = $("#shell"), tt = $("#tt");
+
+  const BASES = {{BASES}};
+
+  const state = { base:"{{BASE}}", log:false, zones:true };
+  const view  = { a: Math.max(0, N-{{RANGE}}), b: N-1 };
+
+  let RA = new Float64Array(N), RB = new Float64Array(N), ZONES = [], baseIdx = 0;
+  let L = null, raf = 0, W = 0;
+
+  const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+  const fmt=(v,d=2)=>v.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const pct=(v,d=1)=>(v>=0?"+":"−")+Math.abs(v).toFixed(d)+"%";
+  const ratioAt = i => RA[i]/RB[i];
+
+  function idxLE(str){
+    let lo=0, hi=N-1, ans=0;
+    while(lo<=hi){ const m=(lo+hi)>>1; if(D[m]<=str){ans=m;lo=m+1;}else hi=m-1; }
+    return ans;
+  }
+
+  function applyBase(dateStr){
+    baseIdx = idxLE(dateStr);
+    const h0=HS[baseIdx], b0=BJ[baseIdx];
+    for(let i=0;i<N;i++){ RA[i]=HS[i]/h0*100; RB[i]=BJ[i]/b0*100; }
+    ZONES = [];
+    let s=-1;
+    for(let i=baseIdx;i<N;i++){
+      const below = RA[i] < RB[i];
+      if(below && s<0) s=i;
+      if(!below && s>=0){ ZONES.push({s, e:i-1}); s=-1; }
+    }
+    if(s>=0) ZONES.push({s, e:N-1});
+  }
+
+  function niceTicks(lo,hi,count){
+    const span = hi-lo;
+    if(!(span>0)) return [lo];
+    const raw = span/count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw/mag;
+    let step = n<=1?1 : n<=2?2 : n<=2.5?2.5 : n<=5?5 : 10;
+    step *= mag;
+    const out=[]; let v = Math.ceil(lo/step)*step;
+    for(; v<=hi+step*1e-6; v+=step) out.push(+v.toFixed(8));
+    return out;
+  }
+
+  function tickLabel(s, span){
+    const p = s.split("-"), y=p[0], m=+p[1], d=+p[2];
+    if(span<=45) return m+"/"+d;
+    if(span<=330) return m+"月";
+    if(span<=1000) return y.slice(2)+"年"+m+"月";
+    return y;
+  }
+  function weekday(s){
+    return "周"+"日一二三四五六"[new Date(s+"T00:00:00").getDay()];
+  }
+
+  /* ---------- draw ---------- */
+  function draw(){
+    W = Math.max(320, shell.clientWidth);
+    const small = W < 640;
+    const HM = small ? 320 : 410;
+    const HR = small ? 118 : 152;
+    const m  = small ? {l:40,r:54} : {l:58,r:104};
+
+    const {a,b} = view;
+    const i0 = Math.max(0, Math.floor(a)-1), i1 = Math.min(N-1, Math.ceil(b)+1);
+    const plotW = W - m.l - m.r;
+    const mo = {t: small?20:24, b:2};
+    const mr = {t: 18, b: 24};
+    const plotH = HM - mo.t - mo.b;
+    const rH    = HR - mr.t - mr.b;
+
+    let lo=Infinity, hi=-Infinity;
+    for(let i=i0;i<=i1;i++){
+      if(RA[i]<lo)lo=RA[i]; if(RB[i]<lo)lo=RB[i];
+      if(RA[i]>hi)hi=RA[i]; if(RB[i]>hi)hi=RB[i];
+    }
+    if(!isFinite(lo)){ lo=0; hi=1; }
+    const pad = (hi-lo)*0.10 || 1;
+    lo -= pad; hi += pad;
+    if(state.log) lo = Math.max(lo, 0.5);
+
+    const xOf = i => m.l + (i-a)/(b-a)*plotW;
+    const yOf = state.log
+      ? v => mo.t + (1-(Math.log10(Math.max(v,0.5))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo)))*plotH
+      : v => mo.t + (1-(v-lo)/(hi-lo))*plotH;
+
+    const pts = arr => { const p=[]; for(let i=i0;i<=i1;i++) p.push([xOf(i), yOf(arr[i])]); return p; };
+    const toPath = p => p.map((q,k)=>(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+
+    const pA = pts(RA), pB = pts(RB);
+    const dA = toPath(pA), dB = toPath(pB);
+    const bandPts = pA.concat(pB.slice().reverse());
+
+    // horizontal grid
+    let grid = "";
+    niceTicks(lo, hi, small?4:5).forEach(v=>{
+      const y = yOf(v);
+      if(y < mo.t-1 || y > mo.t+plotH+1) return;
+      grid += '<line x1="'+m.l+'" y1="'+y.toFixed(1)+'" x2="'+(m.l+plotW)+'" y2="'+y.toFixed(1)+'" stroke="#EDE7DA"/>'
+           +  '<text x="'+(m.l-9)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" class="axis">'
+           +  (state.log? v.toFixed(0) : (v>=100? v.toFixed(0) : v.toFixed(1)))+'</text>';
+    });
+
+    // vertical grid + bottom labels (month-anchored ticks)
+    let vgrid = "", xlabels = "", lastLabX = -1e9;
+    let cands = [];
+    for(let i=Math.max(1,Math.ceil(a)); i<=Math.floor(b); i++){
+      if(D[i].slice(0,7) !== D[i-1].slice(0,7)) cands.push(i);
+    }
+    if(cands.length < 3){
+      cands = [];
+      const stepN = Math.max(1, Math.round((b-a)/5));
+      for(let i=Math.ceil(a); i<=Math.floor(b); i+=stepN) cands.push(i);
+    }
+    const maxLab = small?4:7;
+    const stride = Math.max(1, Math.ceil(cands.length/maxLab));
+    cands.filter((_,k)=> k%stride===0).forEach((idx, k, arr)=>{
+      const x = xOf(idx);
+      if(x < m.l-1 || x > m.l+plotW+1) return;
+      vgrid += '<line x1="'+x.toFixed(1)+'" y1="'+mo.t+'" x2="'+x.toFixed(1)+'" y2="'+(mo.t+plotH)+'" stroke="#F2EDE1"/>';
+      const lab = tickLabel(D[idx], b-a);
+      const need = lab.length*7 + 12;
+      if(x - lastLabX < need) return;
+      lastLabX = x;
+      const anchor = k===0 ? "start" : (k===arr.length-1 && x > m.l+plotW-40) ? "end" : "middle";
+      xlabels += '<text x="'+x.toFixed(1)+'" y="'+(HR-6)+'" text-anchor="'+anchor+'" class="axis">'+lab+'</text>';
+    });
+
+    // zones
+    let shade = "", marks = "", nVisible = 0;
+    if(state.zones){
+      ZONES.forEach(z=>{
+        if(z.e < a-0.5 || z.s > b+0.5) return;
+        nVisible++;
+        const x1 = Math.max(m.l, xOf(Math.max(z.s,a)));
+        const x2 = Math.min(m.l+plotW, xOf(Math.min(z.e,b)));
+        if(x2-x1 < 1.5){
+          shade += '<line x1="'+x1.toFixed(1)+'" y1="'+mo.t+'" x2="'+x1.toFixed(1)+'" y2="'+(mo.t+plotH)+'" stroke="rgba(193,69,44,.3)" stroke-width="1.5"/>';
+        } else {
+          shade += '<rect x="'+x1.toFixed(1)+'" y="'+mo.t+'" width="'+(x2-x1).toFixed(1)+'" height="'+plotH+'" fill="rgba(193,69,44,.075)"/>';
+        }
+        if(z.s >= a-0.5){
+          const xe = xOf(z.s);
+          if(xe>m.l+2 && xe<m.l+plotW-2)
+            marks += '<circle cx="'+xe.toFixed(1)+'" cy="'+yOf(RA[z.s]).toFixed(1)+'" r="3.4" fill="#FFFDF7" stroke="#C1452C" stroke-width="1.8"/>';
+        }
+      });
+    }
+
+    const iEnd = clamp(Math.round(b), 0, N-1);
+    const xE = Math.min(xOf(iEnd), m.l+plotW);
+
+    let svg = '<defs><clipPath id="cpM"><rect x="'+m.l+'" y="0" width="'+plotW+'" height="'+HM+'"/></clipPath></defs>';
+    svg += grid + vgrid;
+    svg += '<g clip-path="url(#cpM)">';
+    svg += '<path d="'+toPath(bandPts)+'" fill="rgba(41,37,30,.055)"/>';
+    svg += shade;
+    svg += '<path d="'+dB+'" fill="none" stroke="#2E6B78" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>';
+    svg += '<path d="'+dA+'" fill="none" stroke="#C1452C" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>';
+    svg += marks;
+    svg += '</g>';
+    svg += '<text x="'+m.l+'" y="'+(small?11:13)+'" class="axis" style="font-size:10px;fill:#9A9284;letter-spacing:.08em">归一化指数 · 基期 = 100</text>';
+    if(state.zones && nVisible===0)
+      svg += '<text x="'+(m.l+plotW)+'" y="'+(small?11:13)+'" text-anchor="end" class="axis" style="font-size:10px;fill:#A39B8C;letter-spacing:.06em">本区间内无跌破记录</text>';
+    svg += '<circle cx="'+xE.toFixed(1)+'" cy="'+yOf(RA[iEnd]).toFixed(1)+'" r="2.6" fill="#C1452C"/>';
+    svg += '<circle cx="'+xE.toFixed(1)+'" cy="'+yOf(RB[iEnd]).toFixed(1)+'" r="2.6" fill="#2E6B78"/>';
+    svg += '<text x="'+(xE+9)+'" y="'+(yOf(RA[iEnd])+3.5).toFixed(1)+'" class="axis" style="fill:#C1452C;font-size:11px;font-weight:600">'+RA[iEnd].toFixed(0)+'</text>';
+    svg += '<text x="'+(xE+9)+'" y="'+(yOf(RB[iEnd])+3.5).toFixed(1)+'" class="axis" style="fill:#2E6B78;font-size:11px;font-weight:600">'+RB[iEnd].toFixed(0)+'</text>';
+    svg += '<g id="hoverG"></g>';
+    main.setAttribute("width", W); main.setAttribute("height", HM);
+    main.setAttribute("viewBox", "0 0 "+W+" "+HM);
+    main.innerHTML = svg;
+
+    /* ----- ratio panel ----- */
+    let rlo0=Infinity, rhi0=-Infinity;
+    for(let i=i0;i<=i1;i++){ const r=ratioAt(i); if(r<rlo0)rlo0=r; if(r>rhi0)rhi0=r; }
+    if(!isFinite(rlo0)){ rlo0=1; rhi0=1; }
+    const spR = Math.max(rhi0-rlo0, 0.05);
+    const rlo = Math.min(rlo0, 1) - spR*0.04;
+    const rhi = Math.max(rhi0, 1) + spR*0.04;
+    const yR = v => mr.t + (1-(v-rlo)/(rhi-rlo))*rH;
+
+    let rs = '<defs><clipPath id="cpR"><rect x="'+m.l+'" y="0" width="'+plotW+'" height="'+HR+'"/></clipPath></defs>';
+    const rpts = [];
+    for(let i=i0;i<=i1;i++) rpts.push([xOf(i), yR(ratioAt(i))]);
+    rs += '<g clip-path="url(#cpR)">';
+    rs += '<path d="'+toPath(rpts.concat([[xOf(i1), yR(1)],[xOf(i0), yR(1)]]))+'" fill="rgba(46,107,120,.07)"/>';
+    if(state.zones){
+      ZONES.forEach(z=>{
+        if(z.e < a-0.5 || z.s > b+0.5) return;
+        const x1 = Math.max(m.l, xOf(Math.max(z.s,a))), x2 = Math.min(m.l+plotW, xOf(Math.min(z.e,b)));
+        rs += '<rect x="'+x1.toFixed(1)+'" y="0" width="'+Math.max(1,x2-x1).toFixed(1)+'" height="'+HR+'" fill="rgba(193,69,44,.08)"/>';
+      });
+    }
+    rs += '<path d="'+toPath(rpts)+'" fill="none" stroke="#2E6B78" stroke-width="1.5" stroke-linejoin="round"/>';
+    rs += '</g>';
+    if(1>rlo && 1<rhi){
+      const y1 = yR(1);
+      rs += '<line x1="'+m.l+'" y1="'+y1.toFixed(1)+'" x2="'+(m.l+plotW)+'" y2="'+y1.toFixed(1)+'" stroke="#C1452C" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>';
+      rs += '<text x="'+(m.l-9)+'" y="'+(y1+3.5).toFixed(1)+'" text-anchor="end" class="axis" style="fill:#C1452C">1.00</text>';
+    }
+    niceTicks(rlo, rhi, 2).forEach(v=>{
+      if(Math.abs(v-1)<1e-9) return;
+      const y=yR(v); if(y<mr.t-1||y>mr.t+rH+1) return;
+      rs += '<text x="'+(m.l-9)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" class="axis">'+v.toFixed(2)+'</text>';
+    });
+    rs += '<text x="'+m.l+'" y="11" class="axis" style="font-size:10px;fill:#9A9284;letter-spacing:.06em">比价 = 300归一值 ÷ 债基归一值</text>';
+    rs += '<circle cx="'+xE.toFixed(1)+'" cy="'+yR(ratioAt(iEnd)).toFixed(1)+'" r="2.4" fill="#C1452C"/>';
+    rs += '<text x="'+(xE+9)+'" y="'+(yR(ratioAt(iEnd))+3.5).toFixed(1)+'" class="axis" style="fill:#C1452C;font-size:11px;font-weight:600">'+ratioAt(iEnd).toFixed(2)+'</text>';
+    rs += xlabels;
+    rs += '<g id="hoverR"></g>';
+
+    rat.setAttribute("width", W); rat.setAttribute("height", HR);
+    rat.setAttribute("viewBox", "0 0 "+W+" "+HR);
+    rat.innerHTML = rs;
+
+    L = { W, HM, HR, m, mo, mr, plotW, plotH, rH, xOf, yOf, yR, a, b, i0, i1 };
+
+    $("#lgA").textContent = fmt(HS[iEnd]);
+    $("#lgB").textContent = fmt(BJ[iEnd]);
+    $("#lgR").textContent = ratioAt(iEnd).toFixed(2);
+  }
+
+  const schedule = () => { if(!raf) raf = requestAnimationFrame(()=>{ raf=0; draw(); }); };
+
+  /* ---------- hover ---------- */
+  function hideHover(){
+    const g1 = document.getElementById("hoverG"), g2 = document.getElementById("hoverR");
+    if(g1) g1.innerHTML = ""; if(g2) g2.innerHTML = "";
+    tt.style.opacity = 0;
+  }
+
+  function onMove(ev){
+    if(!L) return;
+    const rect = shell.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    if(x < L.m.l || x > L.m.l + L.plotW){ hideHover(); return; }
+    const fi = L.a + (x - L.m.l)/L.plotW*(L.b - L.a);
+    const i = clamp(Math.round(fi), 0, N-1);
+    const px = L.xOf(i), ra = ratioAt(i);
+
+    document.getElementById("hoverG").innerHTML =
+      '<line x1="'+px.toFixed(1)+'" y1="'+L.mo.t+'" x2="'+px.toFixed(1)+'" y2="'+(L.mo.t+L.plotH)+'" stroke="#191714" stroke-width="1" stroke-dasharray="3 3" opacity=".42"/>'
+      + '<circle cx="'+px.toFixed(1)+'" cy="'+L.yOf(RA[i]).toFixed(1)+'" r="3.6" fill="#C1452C" stroke="#FFFDF7" stroke-width="1.6"/>'
+      + '<circle cx="'+px.toFixed(1)+'" cy="'+L.yOf(RB[i]).toFixed(1)+'" r="3.6" fill="#2E6B78" stroke="#FFFDF7" stroke-width="1.6"/>';
+    document.getElementById("hoverR").innerHTML =
+      '<line x1="'+px.toFixed(1)+'" y1="'+L.mr.t+'" x2="'+px.toFixed(1)+'" y2="'+(L.mr.t+L.rH)+'" stroke="#191714" stroke-width="1" stroke-dasharray="3 3" opacity=".32"/>'
+      + '<circle cx="'+px.toFixed(1)+'" cy="'+L.yR(ra).toFixed(1)+'" r="3" fill="#2E6B78" stroke="#FFFDF7" stroke-width="1.4"/>';
+
+    const chg = i>0 ? (HS[i]/HS[i-1]-1)*100 : 0;
+    tt.innerHTML =
+      '<div class="d">'+D[i]+' '+weekday(D[i])+'</div>'
+      + '<div class="r"><span class="sq" style="background:#C1452C"></span><span class="nm">'+META.a.short+'</span><b>'+fmt(HS[i])+'</b><i>'+RA[i].toFixed(1)+'</i></div>'
+      + '<div class="r" style="padding-left:14px;color:#8E8779;font-size:10.5px"><span>当日 '+pct(chg,2)+'</span></div>'
+      + '<div class="r" style="margin-top:2px"><span class="sq" style="background:#2E6B78"></span><span class="nm">'+META.b.short+'</span><b>'+fmt(BJ[i])+'</b><i>'+RB[i].toFixed(1)+'</i></div>'
+      + '<div class="sep"></div>'
+      + '<div class="rt"><span>比价</span><span><b>'+ra.toFixed(3)+'</b> · '+(ra<1?'跑输':'跑赢')+' '+Math.abs((ra-1)*100).toFixed(1)+'%</span></div>';
+
+    const tw = tt.offsetWidth || 200;
+    let left = px + 16;
+    if(left + tw > L.W - 6) left = px - tw - 16;
+    tt.style.left = Math.max(6, left)+"px";
+    tt.style.top = "14px";
+    tt.style.opacity = 1;
+  }
+
+  /* ---------- interactions ---------- */
+  shell.addEventListener("wheel", ev=>{
+    ev.preventDefault();
+    const rect = shell.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    const m = (W<640) ? {l:40,r:54} : {l:58,r:104};
+    const plotW = W - m.l - m.r;
+    const fx = clamp((x - m.l)/plotW, 0, 1);
+    const span = view.b - view.a;
+    const anchor = view.a + fx*span;
+    const ns = clamp(span*Math.exp(ev.deltaY*0.0016), 8, N-1);
+    let na = anchor - fx*ns, nb = na + ns;
+    if(na < 0){ na = 0; nb = ns; }
+    if(nb > N-1){ nb = N-1; na = N-1-ns; }
+    view.a = na; view.b = nb;
+    schedule();
+  }, {passive:false});
+
+  let drag = null;
+  main.addEventListener("pointerdown", ev=>{
+    drag = {x: ev.clientX, a: view.a, b: view.b};
+    main.setPointerCapture(ev.pointerId);
+    main.style.cursor = "grabbing";
+  });
+  main.addEventListener("pointermove", ev=>{
+    if(!drag){ onMove(ev); return; }
+    const m = (W<640) ? {l:40,r:54} : {l:58,r:104};
+    const plotW = W - m.l - m.r;
+    const span = drag.b - drag.a;
+    const di = -(ev.clientX - drag.x)/plotW*span;
+    let na = drag.a + di, nb = drag.b + di;
+    if(na < 0){ nb -= na; na = 0; }
+    if(nb > N-1){ na -= (nb-(N-1)); nb = N-1; }
+    view.a = na; view.b = nb;
+    schedule();
+  });
+  const endDrag = ()=>{ drag = null; main.style.cursor = "crosshair"; };
+  main.addEventListener("pointerup", endDrag);
+  main.addEventListener("pointercancel", endDrag);
+  main.addEventListener("pointerleave", ()=>{ if(!drag) hideHover(); });
+  main.addEventListener("dblclick", ()=> setRange(252));
+
+  function setRange(span){
+    view.b = N-1;
+    view.a = span<=0 ? 0 : Math.max(0, N-1-span);
+    document.querySelectorAll("#ranges button").forEach(btn=>{
+      btn.setAttribute("aria-pressed", String(+btn.dataset.span === span));
+    });
+    draw();
+  }
+  document.querySelectorAll("#ranges button").forEach(btn=>{
+    btn.addEventListener("click", ()=> setRange(+btn.dataset.span));
+  });
+
+  /* ---------- panels ---------- */
+  function maxDD(i0,i1){
+    let peak = HS[i0], mdd = 0;
+    for(let i=i0;i<=i1;i++){ if(HS[i]>peak) peak=HS[i]; const dd = HS[i]/peak-1; if(dd<mdd) mdd=dd; }
+    return (mdd*100).toFixed(1)+"%";
+  }
+  function dailyCorr(i0,i1){
+    const a=[], b=[];
+    for(let i=i0+1;i<=i1;i++){ a.push(HS[i]/HS[i-1]-1); b.push(BJ[i]/BJ[i-1]-1); }
+    const n=a.length, ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n;
+    let cov=0, va=0, vb=0;
+    for(let i=0;i<n;i++){ const da=a[i]-ma, db=b[i]-mb; cov+=da*db; va+=da*da; vb+=db*db; }
+    return cov/Math.sqrt(va*vb);
+  }
+
+  function updatePanels(){
+    const last = N-1, yr = Math.max(0, N-252);
+    const hsChg = (HS[last]/HS[yr]-1)*100;
+    const bjChg = (BJ[last]/BJ[yr]-1)*100;
+    const rNow = ratioAt(last);
+    let rmin=Infinity, rmax=-Infinity;
+    for(let i=yr;i<=last;i++){ const r=ratioAt(i); if(r<rmin)rmin=r; if(r>rmax)rmax=r; }
+
+    document.getElementById("asof").textContent = D[last];
+    document.getElementById("stats").innerHTML =
+      '<div class="stat"><div class="k">'+META.a.name+' · '+META.a.code+'</div>'
+      + '<div class="v">'+fmt(HS[last])+'</div>'
+      + '<div class="s">近一年 <span class="'+(hsChg>=0?'pos':'neg')+'">'+pct(hsChg)+'</span> · 区间最大回撤 '+maxDD(yr,last)+'</div></div>'
+      + '<div class="stat"><div class="k">'+META.b.name+' · '+META.b.code+'</div>'
+      + '<div class="v">'+fmt(BJ[last])+'</div>'
+      + '<div class="s">近一年 <span class="'+(bjChg>=0?'pos':'neg')+'">'+pct(bjChg)+'</span> · 与300日收益相关性 '+dailyCorr(yr,last).toFixed(2)+'</div></div>'
+      + '<div class="stat"><div class="k">两线比价 · 基期 '+state.base+'</div>'
+      + '<div class="v">'+rNow.toFixed(3)+'</div>'
+      + '<div class="s">距重合线 <b class="'+(rNow>=1?'pos':'neg')+'">'+pct((rNow-1)*100)+'</b> · 近一年 '+rmin.toFixed(2)+' ~ '+rmax.toFixed(2)+'</div></div>';
+
+    const zl = ZONES.length ? ZONES[ZONES.length-1] : null;
+    if(zl){
+      const after = (HS[last]/HS[zl.s]-1)*100;
+      document.getElementById("strip").innerHTML =
+        '上一次两线重合：<b>'+D[zl.s]+' → '+D[zl.e]+'</b>（'+(zl.e-zl.s+1)+' 个交易日）'
+        + '<span class="mut">　此后'+META.a.name+' '+pct(after)+'</span>'
+        + '<button data-s="'+zl.s+'" data-e="'+zl.e+'">在图上查看</button>';
+    } else {
+      document.getElementById("strip").innerHTML = '当前基期下没有任何跌破记录。';
+    }
+
+    document.getElementById("reading").innerHTML = zl
+      ? '最近一次跌破在 <b>'+D[zl.s]+'</b>，此后'+META.a.name+' '+pct((HS[last]/HS[zl.s]-1)*100)+'。当前比价 '+rNow.toFixed(3)+'，比重合线高 '+((rNow-1)*100).toFixed(1)+'%；近一年区间 '
+        + rmin.toFixed(2)+' ~ '+rmax.toFixed(2)+'，也就是离“划算”还差一截，但 2026 年这轮回撤已经把它拉回来了不少。'
+      : '当前基期下 '+META.a.name+' 始终跑赢 '+META.b.name+'，没有跌破记录，谈不上底部信号。';
+
+    const rows = ZONES.slice().sort((x,y)=> y.s - x.s);
+    document.getElementById("tblsub").textContent =
+      '共 '+rows.length+' 次 · 基期 '+state.base+' · 用“跌破后 120 个交易日”检验信号成色';
+    document.getElementById("tbody").innerHTML = rows.map((z,k)=>{
+      const len = z.e - z.s + 1;
+      let mn = Infinity;
+      for(let i=z.s;i<=z.e;i++) mn = Math.min(mn, ratioAt(i));
+      const j = z.s + 120;
+      const fwd = j < N ? (HS[j]/HS[z.s]-1)*100 : null;
+      const live = z.e === N-1;
+      const tag = live ? '<span class="tag live">仍在下方</span>'
+        : len<=4 ? '<span class="tag touch">短暂触及</span>'
+        : '<span class="tag done">已收复</span>';
+      const fwdTxt = fwd===null ? '<span style="color:#A39B8C">—</span>'
+        : '<span class="'+(fwd>=0?'pos':'neg')+'">'+pct(fwd)+'</span>';
+      return '<tr'+(k===0?' class="hi"':'')+'><td>'+D[z.s]+' → '+(live?'至今':D[z.e])+'</td>'
+        + '<td>'+len+'</td><td>'+mn.toFixed(3)+'</td><td>'+fwdTxt+'</td><td>'+tag+'</td></tr>';
+    }).join("") || '<tr><td colspan="5" style="color:#8A8375">当前基期下没有跌破记录</td></tr>';
+  }
+
+  document.getElementById("strip").addEventListener("click", ev=>{
+    const btn = ev.target.closest("button[data-s]");
+    if(!btn) return;
+    const s = +btn.dataset.s, e = +btn.dataset.e;
+    const pad = Math.max(90, Math.round((e-s)*1.6));
+    view.a = Math.max(0, s-pad);
+    view.b = Math.min(N-1, e+pad);
+    if(view.b - view.a < 60) view.b = Math.min(N-1, view.a+60);
+    document.querySelectorAll("#ranges button").forEach(b=>b.setAttribute("aria-pressed","false"));
+    draw();
+  });
+
+  /* ---------- init ---------- */
+  const sel = document.getElementById("base");
+  sel.innerHTML = BASES.map(b=>'<option value="'+b.d+'"'+(b.d===state.base?' selected':'')+'>'+b.t+'</option>').join("");
+  sel.addEventListener("change", ()=>{ state.base = sel.value; applyBase(state.base); draw(); updatePanels(); });
+  document.getElementById("logchk").addEventListener("change", e=>{ state.log = e.target.checked; draw(); });
+  document.getElementById("zonechk").addEventListener("change", e=>{ state.zones = e.target.checked; draw(); });
+
+  applyBase(state.base);
+  draw();
+  updatePanels();
+  window.addEventListener("resize", ()=>{ draw(); });
+})();
+</script>
+</body>
+</html>

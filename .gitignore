@@ -9,6 +9,7 @@ data_cache/
 .cache/
 *.png
 *.html
+!**/assets/*.html
 !**/examples/*.png
 !**/examples/*.html
 !**/tests/fixtures/*.html
