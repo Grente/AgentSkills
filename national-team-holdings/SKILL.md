@@ -87,7 +87,7 @@ compatibility: Requires Python 3.10+, pip packages in requirements.txt, and netw
 市值估算 = 持有份额 × 报告期末单位净值（缺则用最新单位净值）
 ```
 
-季报通常只披露单一投资者持有 ≥20% 的情况，且常匿名为「机构1/2」；具名十大持有人在中报/年报最完整。未进入前十 **不等于** 持仓为零。滞后可达约 6 个月，**不是日频**。
+季报通常只披露单一投资者持有 ≥20% 的情况，且常匿名为「机构1/2」；具名十大持有人在中报/年报最完整。未进入前十 **不等于** 持仓为零。滞后可达约 6 个月，**不是日频**。只有同一报告期才把四只 ETF 的匹配市值加总，报告期不一致时注明。
 
 可选 `--holders-basket wide`：在四只沪深300 ETF 之外增加常见汇金重仓宽基（510050 上证50、159915 创业板、510500 中证500、512100 中证1000、588000 科创50）。方法1/2/3 仍只用四只沪深300 ETF。
 
@@ -130,6 +130,31 @@ JSON 顶层仍保留方法1 字段（`ratio`、`data_date`、`etf_mv_sum_yi` 等
 - `series`、`warnings`、`disclaimer`
 
 每个口径保留自己的 `data_date` 或 `report_date` 以及一句准确度说明。
+
+## 运行
+
+依赖 Python 3.10+，`requirements.txt` 只有 `requests`、`openpyxl`：
+
+```bash
+cd national-team-holdings
+python3 -m pip install -r requirements.txt
+python3 scripts/holdings.py --period 1m
+```
+
+| 参数 | 含义 |
+|------|------|
+| `--format text\|json` | stdout 格式，默认 text |
+| `--csv` / `--json` | 导出数据文件；不带值时用默认文件名 |
+| `--cache-dir` | 缓存目录，默认本技能 `data_cache/` |
+| `--refresh` | 忽略缓存时效重拉净值 / 行情 / 持有人 |
+| `--clear-cache` | 清空缓存后全量重拉 |
+| `--quiet` | 不在 stderr 打进度 |
+
+首次拉取约一两分钟（上交所按日查询较慢），之后走缓存明显变快。`data_cache/`、`.venv/`、生成的 HTML 都不要提交进 git。
+
+方法1 所需的净值 / 份额全部失败时脚本退出码为 1；方法6 单独失败仍会输出方法1 与净申赎，并在 `warnings` 写明 `[数据源] 原因`，不编造持有人数字。
+
+公式与解析逻辑可用无网络单测核对：`python3 -m unittest discover -s tests -v`。`examples/sample_summary.json` 是一次真实拉取的方法1 摘要快照（约 2026-11-04），不是实时行情。
 
 ## 步骤
 
